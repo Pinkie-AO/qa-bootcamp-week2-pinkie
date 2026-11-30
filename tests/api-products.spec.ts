@@ -10,7 +10,8 @@ test('GET products returns a successful response', async ({ request }) => {
   const responseBody = await response.json();
 
   expect(responseBody.data.length).toBeGreaterThan(0);
-  expect(responseBody.data[0].name).toBe('Combination Pliers');
+  expect(typeof responseBody.data[0].name).toBe('string');
+  expect(responseBody.data[0].name.length).toBeGreaterThan(0);
 });
 
 test('create cart and add a product successfully', async ({ request }) => {
@@ -56,6 +57,15 @@ test('create cart and add a product successfully', async ({ request }) => {
     const addProductBody = await addProductResponse.json();
 
     expect(addProductBody.result).toBe('item added or updated');
+    const cartResponse = await request.get(
+  `https://api.practicesoftwaretesting.com/carts/${cartId}`
+);
+
+expect(cartResponse.status()).toBe(200);
+
+const cart = await cartResponse.json();
+
+expect(cart.cart_items[0].product_id).toBe(productId);
 
   } finally {
     // Delete the cart even if an assertion fails

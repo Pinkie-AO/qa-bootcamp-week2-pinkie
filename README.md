@@ -79,6 +79,7 @@ The suite includes:
 - Retrieving products through the API.
 - Creating a cart and adding a product.
 - Handling a request for a nonexistent cart.
+- Cucumber: The optional Cucumber task was not completed in this exercise.
 
 ## Security
 
