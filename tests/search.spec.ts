@@ -15,3 +15,14 @@ test('search returns products matching pliers', async ({ page }) => {
     await expect(searchPage.productNames.nth(i)).toContainText(/pliers/i);
   }
 });
+
+test('search with no matching products shows a no results message', async ({ page }) => {
+  const searchPage = new SearchPage(page);
+
+  await searchPage.open();
+  await searchPage.searchForProduct('xyz');
+
+  await expect(searchPage.noResultsMessage).toBeVisible();
+  await expect(searchPage.noResultsMessage).toContainText('0 products found');
+  await expect(searchPage.productNames).toHaveCount(0);
+});
