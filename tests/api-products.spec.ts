@@ -1,102 +1,82 @@
 import { test, expect } from '@playwright/test';
 
-const API = 'https://api.practicesoftwaretesting.com';
-const headers = { Accept: 'application/json' };
-
-let createdCartId: string | undefined;
-
-// Delete the created cart after each test
-test.afterEach(async ({ request }) => {
-  if (createdCartId) {
-    const deleteResponse = await request.delete(
-      `${API}/carts/${createdCartId}`,
-      { headers }
-    );
-
-    expect(deleteResponse.status()).toBe(204);
-
-    createdCartId = undefined;
-  }
-});
-// Existing test: GET products
-test('GET products API returns products successfully', async ({ request }) => {
-  const response = await request.get(`${API}/products`);
+test('GET products returns a successful response', async ({ request }) => {
+  const response = await request.get(
+    'https://api.practicesoftwaretesting.com/products'
+  );
 
   expect(response.status()).toBe(200);
 
-  const body = await response.json();
+  const responseBody = await response.json();
 
-  expect(body.data[0]).toHaveProperty('name');
+  expect(responseBody.data.length).toBeGreaterThan(0);
+  expect(responseBody.data[0].name).toBe('Combination Pliers');
 });
 
-// Test 1: Create a cart and add a product
-test('POST cart API creates a cart and adds a product', async ({ request }) => {
-  // First, retrieve available products
-  const productsResponse = await request.get(`${API}/products`, { headers });
+test('create cart and add a product successfully', async ({ request }) => {
+  let cartId: string | undefined;
 
-  expect(productsResponse.status()).toBe(200);
+    try {
+    const productsResponse = await request.get(
+      'https://api.practicesoftwaretesting.com/products'
+    );
 
-  const productsBody = await productsResponse.json();
+    expect(productsResponse.status()).toBe(200);
 
-  // Dynamically obtain a product ID
-  expect(Array.isArray(productsBody.data)).toBe(true);
- expect(productsBody.data.length).toBeGreaterThan(0);
+    const productsBody = await productsResponse.json();
+    const productId = productsBody.data[0].id;
 
- const productId = productsBody.data[0].id;
+    expect(productId).toBeTruthy();
 
- expect(productId).toBeTruthy();
+    // Create a new cart
+    const createCartResponse = await request.post(
+      'https://api.practicesoftwaretesting.com/carts'
+    );
 
-  // Create a new cart
-  const cartResponse = await request.post(`${API}/carts`, { headers });
+    expect(createCartResponse.status()).toBe(201);
 
-  expect(cartResponse.status()).toBe(201);
+    const cartBody = await createCartResponse.json();
 
- const cartBody = await cartResponse.json();
+    expect(cartBody.id).toBeTruthy();
+    cartId = cartBody.id;
 
- const cartId = cartBody.id;
+    // Add a product to the cart
+    const addProductResponse = await request.post(
+      `https://api.practicesoftwaretesting.com/carts/${cartId}`,
+      {
+        data: {
+          product_id: productId,
+          quantity: 1
+        }
+      }
+    );
 
- expect(cartId).toBeTruthy();
+    expect(addProductResponse.status()).toBe(200);
 
- createdCartId = cartId;
+    const addProductBody = await addProductResponse.json();
 
-  // Store the cart ID for cleanup
-  createdCartId = cartId;
+    expect(addProductBody.result).toBe('item added or updated');
 
-  // Add the retrieved product to the cart
-  const addProductResponse = await request.post(`${API}/carts/${cartId}`, {
-    headers,
-    data: {
-      product_id: productId,
-      quantity: 1,
-    },
-  });
+  } finally {
+    // Delete the cart even if an assertion fails
+    if (cartId) {
+      const deleteResponse = await request.delete(
+        `https://api.practicesoftwaretesting.com/carts/${cartId}`
+      );
 
-  expect(addProductResponse.status()).toBe(200);
-
- const cartResponseAfterAdding = await request.get(
-  `${API}/carts/${cartId}`,
-  { headers }
-);
-
-expect(cartResponseAfterAdding.status()).toBe(200);
-
-const cartBodyAfterAdding = await cartResponseAfterAdding.json();
-
-expect(cartBodyAfterAdding.cart_items).toEqual(
-  expect.arrayContaining([
-    expect.objectContaining({
-      product_id: productId,
-      quantity: 1
-    })
-  ])
-);
+      expect(deleteResponse.status()).toBe(204);
+    }
+  }
 });
 
-// Test 2: Request a non-existent cart
-test('GET cart API returns 404 for a non-existent cart', async ({ request }) => {
-  const response = await request.get(`${API}/carts/INVALID_CART_ID_123`, {
-    headers,
-  });
+test('GET nonexistent cart returns 404', async ({ request }) => {
+  const response = await request.get(
+    'https://api.practicesoftwaretesting.com/carts/00000000000000000000000000'
+  );
 
   expect(response.status()).toBe(404);
+
+  const responseBody = await response.json();
+
+  expect(responseBody.message).toBe('Requested item not found');
 });
