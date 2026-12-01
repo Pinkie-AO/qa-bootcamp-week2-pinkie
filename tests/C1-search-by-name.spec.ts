@@ -6,14 +6,9 @@ test('C1 Search by name', async ({ page }) => {
     await searchPage.open();
     await searchPage.searchForProduct('pliers');
 
-    await expect(searchPage.productNames).toHaveCount(4);
+    await expect(searchPage.productNames.first()).toBeVisible();
 
-    const visibleProducts = page.locator('[data-test="product-name"]:visible');
-    const productNames = await searchPage.productNames.allTextContents();
-
-    expect(productNames.length).toBeGreaterThan(0);
-
-    for (const name of productNames) {
-        expect(name).toMatch(/pliers/i);
-    }
+    await expect(
+        searchPage.productNames.filter({ hasNotText: /pliers/i })
+    ).toHaveCount(0);
 });

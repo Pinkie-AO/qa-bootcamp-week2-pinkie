@@ -1,0 +1,19 @@
+import { test, expect } from '@playwright/test';
+import { pathToFileURL } from 'node:url';
+
+test('Save message appears', async ({ page }) => {
+    const fileUrl = pathToFileURL(
+        `${__dirname}/index.html`
+    ).href;
+
+    await page.goto(fileUrl);
+
+    await page.locator('#save').click();
+
+    // Original fixed wait
+    await page.waitForTimeout(500);
+
+    // One-time check: does not retry
+    const status = await page.locator('#status').textContent();
+    expect(status).toBe('Saved');
+});

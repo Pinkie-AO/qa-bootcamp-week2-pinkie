@@ -34,7 +34,7 @@ test('C4 Add to a cart', async ({ request }) => {
             {
                 data: {
                     product_id: productId,
-                    quantity: 1
+                    quantity: 2
                 }
             }
         );
@@ -51,6 +51,7 @@ test('C4 Add to a cart', async ({ request }) => {
         const cartDetails = await cartResponse.json();
         expect(cartDetails.cart_items.length).toBeGreaterThan(0);
         expect(cartDetails.cart_items[0].product_id).toBe(productId);
+        expect(cartDetails.cart_items[0].quantity).toBe(2);
 
     } finally {
         // Clean up: delete the cart
