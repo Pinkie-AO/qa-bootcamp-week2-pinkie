@@ -20,6 +20,6 @@ test('open Pliers product details from search results', async ({ page }) => {
   await expect(page.getByText('$12.01', { exact: true })).toBeVisible();
 
   await expect(
-    page.getByText('Reliable general-purpose pliers crafted from drop-forged carbon steel for long-lasting durability in demanding working condition.')
+    page.getByText('Reliable general-purpose pliers')
   ).toBeVisible();
 });

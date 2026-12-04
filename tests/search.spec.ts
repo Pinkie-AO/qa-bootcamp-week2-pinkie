@@ -22,7 +22,7 @@ test('search with no matching products shows a no results message', async ({ pag
   await searchPage.open();
   await searchPage.searchForProduct('xyz');
 
-  await expect(searchPage.noResultsMessage).toBeVisible();
-  await expect(searchPage.noResultsMessage).toContainText('0 products found');
+  await expect(searchPage.resultCount).toBeVisible();
+  await expect(searchPage.resultCount).toContainText('0 products found');
   await expect(searchPage.productNames).toHaveCount(0);
 });
